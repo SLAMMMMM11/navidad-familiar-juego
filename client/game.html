@@ -1,0 +1,205 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><title>Amigo Secreto · Navidad en familia</title>
+<style>
+@font-face{font-family:Fredoka;font-weight:600;src:url(data:font/woff2;base64,FONT-fredoka-600)}
+@font-face{font-family:Nunito;font-weight:800;src:url(data:font/woff2;base64,FONT-nunito-800)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#47262c;--accent:#d92a39;--cream:#fff6db;--fir:#126552}
+body{margin:0;background:#341e29;color:var(--ink);font:800 16px Nunito,sans-serif;overscroll-behavior:none;user-select:none;overflow:hidden}
+#room,#hud,#vignette,#overlay{position:fixed;inset:0;width:100%;height:100%}#room{touch-action:none}
+#vignette,#hud{pointer-events:none}#vignette{background:radial-gradient(ellipse at 50% 47%,transparent 55%,#33111e2f 93%,#24101866)}
+#hud>*{pointer-events:auto}
+h1,h2,h3,p{margin:0}h1,h2,h3,button,.big{font:600 22px Fredoka,sans-serif}
+#brand{position:absolute;top:24px;left:29px;display:flex;gap:10px;align-items:center;transform:rotate(-5deg);filter:drop-shadow(0 4px 0 #441f28) drop-shadow(0 4px 6px #30101751);pointer-events:none}
+h1{font-size:41px;color:#fff9de;line-height:.84;paint-order:stroke fill;-webkit-text-stroke:7px #441f28;letter-spacing:-1px;text-align:center}h1 span{display:block;color:#ffcf45;font-size:45px}
+#logo{width:75px;height:75px;transform:rotate(-9deg)}
+button{display:inline-flex;gap:9px;align-items:center;justify-content:center;cursor:pointer;border:0;padding:10px 18px;color:var(--ink);border-radius:24px;background:#f8e7ca;transition:transform .16s,filter .16s;touch-action:manipulation}
+button:hover{filter:brightness(1.055);transform:translateY(-2px)}
+button:active{transform:translateY(3px) scale(.98)}button:focus-visible{outline:4px solid #46c6e2;outline-offset:3px}button:disabled{opacity:.55;pointer-events:none}
+svg{width:1.25em;height:1.25em;flex-shrink:0;vertical-align:middle}
+.round,.btn{background:linear-gradient(#fffcef,#fff1ce);border:3px solid #fffced;box-shadow:0 4px #ce9664,0 6px 0 2px #45212b99,0 9px 16px #350d1755}
+.round{width:54px;height:54px;border-radius:50%;padding:0;font-size:22px}
+#tools,#avatar,#jump,#bottom,#turn,#tip,#msg,#bubble{position:absolute}
+#tools{top:24px;right:26px;display:flex;gap:13px}#avatar,#jump{bottom:33px}#avatar{left:29px;font-size:21px;padding:12px 20px;border-radius:35px}
+#jump{right:28px;width:62px;height:62px;font-size:27px}
+#bottom{bottom:34px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.primary{color:white;background:linear-gradient(#fc4b47,#da1b34);border:3px solid #fffbdf;border-radius:32px;padding:13px 25px;box-shadow:0 5px #a61228,0 7px 0 2px #56162ab3,0 11px 19px #370b1447;text-shadow:0 2px #af1426}
+#start{font-size:26px;gap:13px;padding:14px 25px;border-radius:39px}
+#bubble{top:0;left:0}#bubble button{position:absolute;left:-27px;top:-27px;background:#fff9df;color:var(--accent);box-shadow:0 3px 0 #eda440,0 6px 12px #601c2b55;border:3px solid white}
+#bubble button:after{content:'';position:absolute;top:97%;border:9px solid transparent;border-top:12px solid #fff9df}
+@keyframes bob{50%{translate:0 -6px}}
+#tip,#msg,#turn{width:max-content;max-width:80%;text-align:center;border-radius:25px;background:#3d1e29e8;color:white;padding:8px 17px;font-size:16px;pointer-events:none;left:50%;transform:translateX(-50%)}#msg{top:18%}#turn{top:28px;max-width:40%;font-size:18px;overflow-wrap:anywhere}#tip{font-size:15px}
+[hidden]{display:none!important}
+#overlay{display:flex;align-items:center;justify-content:center;padding:16px;background:#28112379;backdrop-filter:blur(5px);z-index:10}
+#dialog{position:relative;width:min(447px,100%);background:linear-gradient(#fffcf0,#fff2d6);border:4px solid #fffaf0;box-shadow:0 7px #d99865,0 16px 50px #24101a70;border-radius:32px;text-align:center;padding:29px;max-height:94%;overflow:auto;overscroll-behavior:contain;animation:pop .21s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(10px)}}
+h2{font-size:33px;line-height:1.08;margin:5px 0 13px;overflow-wrap:anywhere}
+p{overflow-wrap:anywhere;line-height:1.43;color:#805451;margin:9px 0 16px}
+#dialog .primary{margin:8px 0;width:100%;font-size:22px}
+.close{position:absolute;top:13px;right:13px;padding:8px;font-size:17px}
+.eyebrow{color:var(--accent);overflow-wrap:anywhere;text-transform:uppercase;font-size:13px;letter-spacing:1.7px;margin:5px 0 10px}
+.link{background:transparent;font:800 16px Nunito;color:#94514a;padding:10px 9px 0}
+#dialog .icon{width:69px;height:69px;background:#ffdf99;display:grid;place-items:center;border-radius:50%;margin:0 auto 15px;color:#b51c31;font-size:32px}
+textarea{font:800 17px Nunito;border:2px solid #f1d1ad;outline:none;border-radius:16px;background:white;padding:13px 16px;resize:vertical;width:100%;height:157px;min-height:80px;max-height:32vh;color:var(--ink);user-select:text}
+textarea:focus{border-color:#238979}
+#count{font-size:14px;color:var(--fir);margin:3px 0 6px;text-align:left}
+#papers{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;max-height:40vh;overflow:auto;padding:8px 0}
+.paper{width:74px;height:75px;font-size:44px;color:var(--accent);background:#fffdf7;border-radius:15px;box-shadow:0 3px #e5b077;border:2px solid #f2d3a2}
+.paper:nth-child(even){color:var(--fir)}
+.paper:hover{transform:rotate(-7deg) translateY(-4px);border-color:gold}
+#secret{background:white;border:2px dashed #e3ac76;border-radius:19px;padding:23px 10px;overflow-wrap:anywhere;font:600 39px Fredoka;color:var(--fir);margin:20px 0}
+body:has(#overlay.dress) #hud{visibility:hidden}#overlay.dress{backdrop-filter:none;justify-content:flex-end;padding:4%;background:linear-gradient(90deg,transparent 45%,#29112174)}
+.dress #dialog{width:min(40vw,401px);padding:23px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 14px}
+.swatch{width:40px;height:40px;border-radius:50%;padding:0;box-shadow:inset 0 -4px #0002}
+.sel{outline:3px solid var(--fir);outline-offset:2px}
+.hat{font:800 14px Nunito;padding:6px 10px}
+#pad{position:absolute;display:none;left:21px;bottom:108px;width:104px;height:104px;border-radius:50%;background:#42162342;border:3px solid #fff9;touch-action:none}
+#stick{position:absolute;inset:24px;background:#fff9;border-radius:50%}
+@media(pointer:coarse),(max-aspect-ratio:1/1){#pad{display:block}}
+@media(max-width:790px),(max-height:550px){
+#brand{left:12px;top:16px;gap:4px}h1{font-size:25px;-webkit-text-stroke:5px #441f28}h1 span{font-size:28px}#logo{width:48px;height:48px}
+#tools{top:13px;right:12px;gap:8px}.round,#jump{width:41px;height:41px;font-size:17px;border-width:2px}
+#avatar,#jump,#bottom{bottom:21px}#jump{right:14px}#avatar{left:13px;font-size:0;padding:0;width:43px;height:43px;gap:0}#avatar svg{width:25px;height:25px}
+#start{font-size:19px;padding:10px 14px;gap:6px}#bubble button{left:-21px;top:-21px}#turn{top:73px;font-size:14px;max-width:88%}#msg{top:24%;font-size:14px}#pad{bottom:90px;width:80px;height:80px;left:14px}#stick{inset:18px}#dialog{padding:22px}h2{font-size:28px}.swatch{width:32px;height:32px}.row{gap:7px}
+}
+@media(max-aspect-ratio: 96/100){
+#overlay.dress{align-items:flex-end;justify-content:center;padding:10px;background:transparent}
+.dress #dialog{width:min(415px,100%);padding:10px 17px;max-height:51vh}
+.dress h2{font-size:23px;margin-bottom:8px}.dress .row{margin:4px 0 7px}.dress .primary{padding:7px}.dress .hat{padding:4px 7px}
+}
+#invite{position:absolute;top:98px;right:27px;border-radius:28px;font-size:18px;background:#106651;color:white;box-shadow:0 4px #063b33,0 7px 12px #42132466;padding:9px 15px;border:2px solid #fff8d7}
+#onlineName,#shareUrl{display:block;user-select:text;font:800 18px Nunito;width:100%;padding:14px;border:2px solid #e7c596;border-radius:15px;background:white;color:var(--ink);margin:14px auto}
+#shareUrl{font-size:14px;margin:7px 0}#copy{background:var(--fir);color:white;width:100%;font-size:19px}
+#members{max-height:25vh;overflow-y:auto;margin:10px 0}
+.member{display:flex;align-items:center;gap:6px;padding:7px;text-align:left;border-bottom:1px solid #f2d8b4}
+.member span{flex:1;overflow-wrap:anywhere}.member small{color:#166353;font-size:14px}.member button{padding:5px;font-size:14px}
+#feedback{font-size:15px;color:#a82233;margin:6px 0}
+#dialog .note{font-size:15px;margin:7px 0}
+@media(max-width:790px),(max-height:550px){#invite{top:70px;right:12px;font-size:15px;padding:7px 11px}#turn{top:118px;max-width:94%}}
+#presence{margin-top:12px;font-size:15px;color:#106651}
+#presence.offline{color:#a82233}
+.dot{width:10px;height:10px;border-radius:50%;background:#0c976c;flex-shrink:0;margin-right:3px}
+.dot.idle{background:#b89e8b}
+.dress #dialog{padding:20px 22px;width:min(46vw,416px);overflow:auto}
+.dress h2{margin:0 0 13px;font-size:29px}
+.dress .tabs,.age,.editFoot{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dress .tabs{padding:4px;background:#f2dbbf;border-radius:25px}
+.tabs button{flex:1;background:none;font-size:18px;padding:9px 4px}
+.tabs button[aria-pressed=true]{background:var(--fir);color:white}
+.age{margin:14px 0 7px;justify-content:center;gap:12px}
+#age{font:800 16px Nunito;padding:6px;border-radius:12px;border:2px solid #e6c6a4;width:85px;text-align:center;background:white;color:#47262c}
+.dress .row{margin:6px 0 12px;gap:8px}
+.dress .hat{font-size:15px;min-height:38px;padding:6px 10px}
+#dialog .editFoot{gap:14px;margin:5px 0}
+#dialog .editFoot .primary{padding:10px 16px;margin:0;flex:1}
+#randomize{background:#f8d998;padding:8px 18px}
+#lobbyAvatar{font-size:17px;margin:6px 0}
+@media(max-aspect-ratio:96/100){
+.dress #dialog{width:min(440px,100%);padding:12px 15px;max-height:57vh}
+.dress h2{font-size:23px;margin:0 0 8px}
+.dress .tabs button{font-size:16px;padding:6px 2px}
+.dress .hat{font-size:14px;min-height:33px;padding:5px 7px}
+.age{margin:8px 0 3px}.dress .row{margin:5px 0 7px;gap:7px}
+.dress .field{font-size:15px}#dialog .editFoot .primary{font-size:18px;padding:7px 10px}
+.swatch{height:32px;width:32px}
+}
+@media(max-height:600px) and (min-aspect-ratio:97/100){
+.dress #dialog{padding:9px 14px;width:48vw}.dress h2{font-size:21px;margin-bottom:5px}
+.dress .tabs button,.dress .hat{font-size:14px;padding:3px 6px;min-height:26px}
+.age,.dress .row{margin:4px 0}.dress .field{font-size:14px}
+#dialog .editFoot .primary{font-size:16px;padding:5px 8px}
+}
+
+@media(max-width:410px){#tools{gap:5px;right:8px}#tools .round{width:38px;height:38px}#brand{left:8px}#logo{width:40px;height:40px}h1{font-size:21px}h1 span{font-size:24px}}
+@media(max-width:350px){#logo{display:none}}
+@media(max-aspect-ratio:96/100){#pad{bottom:89px;width:77px;height:77px}#stick{inset:17px}#jump{bottom:22px}}
+@media(max-height:550px) and (orientation:landscape){#turn{top:16px;max-width:40%;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#msg{top:17%}}
+@media(max-width:370px){#start{font-size:16px;padding:10px 12px}}
+#wallet,#food{position:absolute;border-radius:38px;padding:10px 17px;font-size:19px}
+#wallet{left:28px;top:122px;gap:7px;background:#4a2832ed;color:#fff6db;border:2px solid #fff0cb;box-shadow:0 3px #6f3741;padding:5px 13px 5px 5px}
+#wallet svg{width:31px;height:31px}.taskName{border-left:1px solid #ffdc8780;padding-left:9px;font-size:17px}
+#food{bottom:35px;right:107px;padding:12px 18px}#food svg{color:#ae4736;font-size:22px}
+#grannyMark,.petTarget{position:absolute;top:0;left:0;padding:0;background:#fff5ce;width:39px;height:39px;border-radius:50%;color:#c52d3d;border:2px solid white;box-shadow:0 3px #dc9e49,0 6px 9px #51202055;font-size:27px}
+#grannyMark:after{content:'';position:absolute;bottom:-15px;border:7px solid transparent;border-top:9px solid #fff5ce}
+#grannyMark.earned,#wallet.earned{box-shadow:0 0 0 3px #ffc637,0 0 20px 4px #ffdf63}
+#menuFood{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);text-align:center;padding:9px 12px 13px;border:3px solid white;background:#fff3db;box-shadow:0 5px #ae653d,0 7px 21px #47121c60;border-radius:25px;width:min(365px,95vw)}
+#menuFood header,#menuFood section{display:flex;gap:8px;justify-content:center;align-items:center}
+#menuFood section{margin-top:5px}
+#foodHint{font:600 18px Fredoka}#fedCount{color:#11604d}
+#closeFood{padding:5px;border-radius:50%;font-size:15px}
+.snack{flex:1;font-size:18px;touch-action:none;padding:3px 5px;gap:5px;background:#ffe5b6;border:2px solid transparent}
+.snack svg{width:47px;height:44px}.snack[aria-pressed=true]{background:#fffdf6;border-color:#11816a;color:#11604d}
+#carried{position:fixed;left:0;top:0;z-index:20;pointer-events:none;font-size:58px;filter:drop-shadow(0 4px 3px #410f2244)}
+#hud.feeding :is(#food,#avatar,#bottom,#bubble,#grannyMark,#jump,#pad,#tip){display:none}
+.petTarget{font-size:25px;opacity:.83}.petTarget.wanted{opacity:1;box-shadow:0 0 0 3px #ffbd36,0 4px 13px #9d4912}
+.petTarget.fed{background:#207e63;color:white;width:29px;height:29px;font-size:15px;box-shadow:none}
+.questList{display:grid;gap:9px;margin:15px 0}
+.quest{display:flex;text-align:left;align-items:center;justify-content:space-between;gap:12px;padding:13px;background:#fffef7;border-radius:19px;border:2px solid #f5d7ac}
+.questText{flex:1;display:grid;gap:4px;font:800 15px/1.24 Nunito;color:#77524a}
+.questText strong{font:600 20px/1.1 Fredoka;color:var(--ink)}
+.questText small{font:800 14px Nunito;color:#16715e}
+.questIcon{width:39px;font-size:27px;color:#cd394e}.quest:nth-child(3) .questIcon{color:#158b86}
+.amount{display:flex;align-items:center;gap:3px;color:#90450f;font-size:20px}.amount svg{width:26px;height:26px}
+.quest.done{background:#fff1bc;border-color:#eca529}
+.quest.paid{opacity:.83;background:#e2f3db;border-color:#9bcfaf}.quest.paid .amount{color:var(--fir)}
+.purse{display:flex;align-items:center;justify-content:center;gap:6px}.purse svg{width:26px;height:26px}
+.granny #dialog{width:min(490px,100%);padding:23px 25px}.granny p{font-size:16px;margin:5px auto}.granny h2{margin:4px auto;font-size:29px}
+.tipCoin{pointer-events:none;position:fixed;left:0;top:0;font-size:30px;z-index:21}
+@media(max-width:920px),(max-height:550px){
+ #wallet{left:13px;top:78px;font-size:17px;padding:4px 10px 4px 5px;gap:4px}
+ #wallet svg{width:25px;height:25px}.taskName{font-size:15px;padding-left:6px;margin-left:2px}
+ #food{right:14px;bottom:92px;padding:7px 10px;gap:6px;font-size:16px}#food svg{font-size:16px}
+ #grannyMark{width:31px;height:31px;font-size:21px}
+ .petTarget{width:30px;height:30px;font-size:19px}.petTarget.fed{width:22px;height:22px;font-size:12px}
+ #menuFood{bottom:14px;padding:5px 9px 9px}#foodHint{font-size:16px}
+ .granny #dialog{padding:16px 13px}.granny h2{font-size:25px}.granny p{font-size:15px}
+ .quest{padding:10px 8px;gap:7px}.questText{font-size:14px}.questText strong{font-size:17px}.questIcon{width:29px;font-size:22px}
+ .amount{font-size:17px;gap:1px}.amount svg{width:23px;height:23px}
+}
+@media(max-width:920px) and (min-width:791px) and (min-height:551px){#wallet{top:115px}#food{bottom:115px}}
+@media(max-height:550px){#food span,.taskName{display:none}#food{width:44px;height:44px;bottom:23px;right:70px}#wallet{top:72px}#menuFood{bottom:8px}#menuFood section{margin:0}.snack svg{height:31px;width:39px}}
+@media(max-height:550px) and (max-width:550px){#food{right:12px;bottom:83px}}
+
+
+#music,#dinnerButton{position:absolute;gap:7px;padding:8px 13px;border:2px solid #ffefcb;font-size:17px;color:white}
+#music{top:98px;right:160px;background:#863343;box-shadow:0 4px #52212c}
+#music[aria-pressed=true]{background:#116c5a;box-shadow:0 4px #073932}
+#dinnerButton{left:28px;top:181px;background:#116c5a;box-shadow:0 4px #073932}
+#radio{position:absolute;z-index:5;background:#452032;border:2px solid #ffe7b5;box-shadow:0 6px 13px #40172173;border-radius:19px;padding:4px;width:clamp(216px,21vw,324px);color:#fff4d3}
+#radio header{display:flex;align-items:center;gap:3px}#handle{display:flex;align-items:center;cursor:move;touch-action:none;flex:1;height:35px;justify-content:center;font-size:15px;gap:6px}#handle:before{content:"✥";color:#ffcc49}
+#player iframe{display:block;border:none;width:100%;height:200px}
+#stopRadio,#instrument{border:none;box-shadow:none;font-size:14px;padding:4px 6px}
+#stopRadio{width:30px;height:30px}#instrument{width:100%;margin-top:4px;font-size:13px}
+#hud #msg,#hud #tip,#hud #turn{pointer-events:none}
+@media(max-width:920px) and (min-width:791px) and (min-height:551px){#dinnerButton{left:13px;top:163px}}
+@media(max-width:790px),(max-height:550px){
+ #music,#dinnerButton{font-size:15px;gap:4px;padding:7px 10px}
+ #music{top:70px;right:119px}#dinnerButton{left:13px;top:125px}
+ #radio{width:216px}
+}
+@media(max-width:510px),(max-height:550px){#music span{display:none}#music{width:39px;height:39px;padding:0}#dinnerButton{top:72px;left:78px}#wallet{top:72px}.taskName{display:none}}
+@media(max-width:370px){#dinnerButton span{display:none}#dinnerButton{padding:7px 9px;left:70px}#wallet{left:6px}#music{right:115px}}
+
+
+</style>
+<body><canvas id="room" aria-label="Sala navideña en 3D"></canvas><div id="vignette"></div>
+<div id="hud">
+<div id="brand"><svg id="logo" viewBox="0 0 86 86" stroke="#48202a" stroke-width="5" stroke-linejoin="round"><path fill="#ffcb33" d="M43 33Q9 31 16 12Q23 -3 43 24Q60 -4 70 12Q80 30 43 33Z"/><rect x="11" y="34" width="64" height="44" rx="7" fill="#ed283e"/><rect x="6" y="26" width="74" height="19" rx="5" fill="#ff5140"/><path d="M35 26H51V78H35Z" fill="#ffcf39" stroke-width="3"/><path d="M18 53v13" stroke="#ff8572" stroke-linecap="round"/></svg><h1>Amigo <span>Secreto</span></h1></div>
+<button id="music" title="Música · Los Toribianitos" aria-label="Música · Los Toribianitos" aria-pressed="false"></button>
+<button id="dinnerButton"></button>
+<aside id="radio" hidden><header><span id="handle" title="Arrastra para mover">Los Toribianitos</span><button id="stopRadio" aria-label="Detener música"></button></header><div id="player"></div><button id="instrument">Noche de paz · Instrumental</button></aside>
+<div id="tools"><button class="round" id="zoom" title="Vista general"></button><button class="round" id="sound" aria-label="Sonido"></button><button class="round" id="full" title="Pantalla completa"></button><button class="round" id="help" title="Cómo jugar"></button></div>
+<button id="invite" class="btn"></button><div id="turn" hidden></div><div id="msg" hidden></div><div id="tip" hidden></div>
+<div id="bubble"><button class="round" id="mail" title="Caja del sorteo"></button></div>
+<button id="wallet" title="Misiones de la abuelita"></button>
+<button id="grannyMark" aria-label="Hablar con la abuelita"></button>
+<button id="food" class="btn" aria-label="Comida para mascotas"></button>
+<div id="menuFood" hidden>
+<header><span id="foodHint"></span><span id="fedCount"></span><button id="closeFood" aria-label="Guardar comida"></button></header>
+<section><button class="snack" id="snack0"></button><button class="snack" id="snack1"></button></section>
+</div>
+<div id="pad"><div id="stick"></div></div>
+<button class="btn" id="avatar" aria-label="Mi avatar"></button><div id="bottom"><button class="primary" id="start"></button></div>
+<button class="round" title="Saltar" id="jump"></button>
+</div><div id="carried" hidden></div><div id="overlay" hidden><section role="dialog" aria-modal="true" id="dialog"></section></div>
+<script>try{/*CODE*/}catch(e){document.body.innerHTML='<p style="color:white;padding:32px">No se pudo abrir la sala 3D. Activa la aceleración gráfica en tu navegador y vuelve a abrir el archivo en Edge o Chrome.</p>';console.error(e)}</script></body></html>
